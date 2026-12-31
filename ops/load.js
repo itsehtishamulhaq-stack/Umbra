@@ -12,7 +12,18 @@ async function run() {
   const warm = "api/night/" + prefix + "-seed";
   await request(warm, token, init);
   for (let i = 0; i < 100; i++) await request(warm, token);
-  const begin = performance.now();
+  const begin = performance.now(),
+    started = new Date();
+  let stoppedAt = null;
+  function interrupt() {
+    if (process.env.UMBRA_DRILL !== "yes") return;
+    const { execFileSync } = require("node:child_process");
+    if (process.env.UMBRA_NATIVE_PIPE)
+      fs.writeFileSync(process.env.UMBRA_NATIVE_PIPE, "stop\n");
+    else
+      execFileSync("docker", ["compose", "stop", "west"], { stdio: "inherit" });
+    stoppedAt = new Date();
+  }
   let cursor = 0;
   await Promise.all(
     Array.from({ length: 20 }, async () => {
@@ -21,6 +32,7 @@ async function run() {
           write = (i + seed) % 10 === 0,
           key = "decision-" + i,
           url = write ? "api/night/" + prefix + "-" + i : warm;
+        if (i === 250) interrupt();
         const row = {
             i,
             write,
@@ -54,7 +66,8 @@ async function run() {
       }
     }),
   );
-  const duration = (performance.now() - begin) / 1000;
+  const duration = (performance.now() - begin) / 1000,
+    ended = new Date();
   for (const r of rows.filter((r) => r.write)) {
     try {
       const events = await request(r.url + "/events", token);
@@ -69,6 +82,10 @@ async function run() {
     .sort((a, b) => a - b);
   const percentile = (p) => reads[Math.ceil(p * reads.length) - 1] ?? null;
   const summary = {
+    started,
+    ended,
+    stoppedAt,
+    duration,
     seed,
     prefix,
     cpu: os.cpus()[0].model,
@@ -80,6 +97,11 @@ async function run() {
     rps: rows.length / duration,
     p50: percentile(0.5),
     p95: percentile(0.95),
+    writes: rows.filter((r) => r.write).length,
+    sizeBytes: rows.reduce((a, r) => a + (r.bytes || 0), 0),
+    unacknowledged: rows
+      .filter((r) => r.write && !r.ok)
+      .map((r) => ({ key: r.key, recorded: r.recorded })),
     errors: rows.filter((r) => !r.ok).length,
     timeouts: rows.filter((r) => r.error === "TimeoutError").length,
     conflicts: rows.filter((r) => r.status === 409).length,
@@ -91,7 +113,13 @@ async function run() {
   };
   fs.mkdirSync("evidence", { recursive: true });
   fs.writeFileSync(
-    "evidence/" + prefix + ".json",
+    "evidence/" +
+      (process.env.UMBRA_DRILL === "yes"
+        ? "interrupted"
+        : process.env.UMBRA_BENCH === "yes"
+          ? "healthy"
+          : prefix) +
+      ".json",
     JSON.stringify({ summary, rows }, null, 2),
   );
   console.log(summary);
