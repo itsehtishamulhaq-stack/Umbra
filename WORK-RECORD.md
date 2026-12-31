@@ -25,3 +25,13 @@ A task is complete after the implementation passes the stated checks, an indepen
 AI assisted with code, test design, local test runs, screenshots and report drafting. The scripts used the supplied data and checked the two expected Meridian probabilities. The local branch and PR text are available for review. No external approval, GitHub board activity, hosted build or image promotion is claimed.
 
 The browser test covered draft recovery at 390 pixels. A separate usability session with a new operator remains open. Ask the operator to recover a negative HIT draft after a refresh. Record the difficulty, change the form if needed and repeat the task.
+
+## Additional checks on 31 December
+
+A second drill stopped west before warm-up. East served all 1,000 measured operations alone. Read p95 was 51.00 ms with two servers and 36.31 ms with one. Neither batch had a client error. The journal matched 100 writes in each batch. The short runs cannot establish which setup is faster. Both servers answered again after recovery. See evidence/single. Run bash ops/single-replica.sh instead of the original drill in a disposable copy with the same tools.
+
+The rollback check ran the old server, the updated server and the old server again against the same PostgreSQL database. All three returned the same sealed version 9. See evidence/rollback.txt. To reproduce, clone the supplied Git bundle, run npm ci and npm run build, then run bash ops/local-rollback.sh on the isolated Linux setup. This checks the server code. The container image rollback still needs a hosting environment.
+
+The production dependency audit reported three moderate findings affecting glob, minimatch and typeorm. There were zero high or critical findings. See evidence/audit.json. A container scan remains open.
+
+The mobile form previously gave little guidance on negative times or whether a saved draft was sent. This was found during a code review. The form now explains time order and distinguishes a device draft from submission. At 390 pixels the browser test rejected an end time of -1491 after a start of -1490. It then recovered -1490 and 10 after refresh and submitted the pair. See evidence/mobile-recheck.txt. This was an automated check. There was no human participant.

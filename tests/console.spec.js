@@ -29,7 +29,16 @@ test("mobile draft recovery and report", async ({ page }) => {
   await page.getByLabel("Start (ms)").fill("-1490");
   await page.reload();
   await expect(page.getByLabel("Start (ms)")).toHaveValue("-1490");
+  await expect(page.getByText(/Draft saved on this device/)).toBeVisible();
+  await page.getByLabel("End (ms)").fill("-1491");
+  await expect(page.getByRole("button", { name: /Submit HIT/ })).toBeDisabled();
   await page.getByLabel("End (ms)").fill("10");
+  await page.reload();
+  await expect(page.getByLabel("Start (ms)")).toHaveValue("-1490");
+  await expect(page.getByLabel("End (ms)")).toHaveValue("10");
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(390);
   await page.getByRole("button", { name: /Submit HIT/ }).click();
   await expect(page.getByRole("status").first()).toContainText("Accepted v3");
 });

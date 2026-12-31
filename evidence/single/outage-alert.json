@@ -1,0 +1,1 @@
+{"status":"success","data":{"alerts":[{"labels":{"alertname":"RedundancyLost"},"annotations":{"summary":"Fewer than two API scrape targets respond"},"state":"firing","activeAt":"2026-12-31T08:53:11.599045035Z","value":"1e+00"}]}}
