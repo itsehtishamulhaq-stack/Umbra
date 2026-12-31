@@ -20,7 +20,7 @@ if (act !== "--publish" || !expected || !["public", "private"].includes(mode))
 const owner = gh("api", "user", "--jq", ".login");
 if (owner.toLowerCase() !== expected.toLowerCase())
   throw Error("Select the correct GitHub account first.");
-const repo = owner + "/Umbra-241833",
+const repo = owner + "/Umbra",
   branch = "feature/U4-recovery";
 const file = path.join(root, "github-receipt.json");
 const receipt = fs.existsSync(file)
