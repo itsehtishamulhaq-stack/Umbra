@@ -123,7 +123,7 @@ class Public {
     await db.query("SELECT 1");
     return {
       ok: true,
-      release: env.RELEASE || "local",
+      release: env.RELEASE || "241833-r2",
       node: env.INSTANCE || "local",
       instance: env.INSTANCE || "local",
     };
@@ -363,16 +363,6 @@ async function main() {
         });
     },
   });
-  const express = require("express"),
-    dir = process.cwd() + "/public";
-  app.use(express.static(dir));
-  app.use((req: any, res: any, next: any) =>
-    req.method === "GET" &&
-    (req.path === "/login" ||
-      /^\/campaigns\/[^/]+\/(planning|observe|reconstruct)\/?$/.test(req.path))
-      ? res.sendFile(dir + "/index.html")
-      : next(),
-  );
   await app.listen(
     Number(env.PORT || 3000),
     env.HOST || (env.DATABASE_URL ? "0.0.0.0" : "127.0.0.1"),

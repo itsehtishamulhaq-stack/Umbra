@@ -383,6 +383,12 @@ export function Observation({
               ))}
             </div>
             {kind === "HIT" && (
+              <p id="contact-help">
+                Enter local times in whole milliseconds. Negative values are
+                allowed. The end must be later than the start.
+              </p>
+            )}
+            {kind === "HIT" && (
               <div className="row g-2">
                 {["first", "last"].map((k) => (
                   <label className="col-6" key={k}>
@@ -390,6 +396,7 @@ export function Observation({
                     <input
                       required
                       type="number"
+                      aria-describedby="contact-help"
                       min="-60000"
                       max="60000"
                       step="1"
@@ -400,10 +407,30 @@ export function Observation({
                 ))}
               </div>
             )}
-            <button className="primary w-100" disabled={disabled}>
+            {Object.keys(draft).length > 0 && (
+              <p aria-live="polite">
+                Draft saved on this device. Check {site} and submit to send the
+                report.
+              </p>
+            )}
+            <button
+              className="primary w-100"
+              disabled={
+                disabled ||
+                (kind === "HIT" &&
+                  draft.first !== "" &&
+                  draft.last !== "" &&
+                  Number(draft.last) <= Number(draft.first))
+              }
+            >
               Submit {kind} · revision {revision}
             </button>
-            {Object.keys(draft).length > 0 && "Draft stored on this device"}
+            {kind === "HIT" &&
+              draft.first &&
+              draft.last &&
+              Number(draft.last) <= Number(draft.first) && (
+                <p role="alert">End time must be later than start time.</p>
+              )}
           </form>
         )}
         <div className="col">

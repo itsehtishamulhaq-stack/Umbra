@@ -1,0 +1,33 @@
+BEGIN
+SELECT 100000
+ANALYZE
+                                                 QUERY PLAN                                                 
+------------------------------------------------------------------------------------------------------------
+ Sort  (cost=2461.24..2461.35 rows=45 width=41) (actual time=6.202..6.205 rows=45 loops=1)
+   Sort Key: version
+   Sort Method: quicksort  Memory: 27kB
+   Buffers: local hit=960
+   ->  Seq Scan on sample  (cost=0.00..2460.00 rows=45 width=41) (actual time=1.739..6.191 rows=45 loops=1)
+         Filter: ((version <= 45) AND (campaign = 'c300'::text))
+         Rows Removed by Filter: 99955
+         Buffers: local hit=960
+ Planning:
+   Buffers: shared hit=26
+ Planning Time: 0.404 ms
+ Execution Time: 6.222 ms
+(12 rows)
+
+CREATE INDEX
+ANALYZE
+                                                         QUERY PLAN                                                         
+----------------------------------------------------------------------------------------------------------------------------
+ Index Scan using sample_version on sample  (cost=0.42..115.15 rows=45 width=41) (actual time=0.029..0.033 rows=45 loops=1)
+   Index Cond: ((campaign = 'c300'::text) AND (version <= 45))
+   Buffers: local hit=1 read=3
+ Planning:
+   Buffers: shared hit=16, local read=1
+ Planning Time: 0.173 ms
+ Execution Time: 0.044 ms
+(7 rows)
+
+ROLLBACK

@@ -28,7 +28,7 @@ const slice = createSlice({
 export const actions = slice.actions,
   store = configureStore({ reducer: slice.reducer });
 export async function json(url, body, token) {
-  const response = await fetch(url, {
+  const response = await fetch("/service" + url, {
     method: body ? "POST" : "GET",
     headers: {
       "Content-Type": "application/json",
