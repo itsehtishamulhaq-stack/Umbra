@@ -1,4 +1,4 @@
-# Engineering work record • 241833-r2
+# Engineering work record • 241833-r1
 Ehtisham Ul Haq · BSCS-5A · 31 December 2026
 
 Starter identity, SHA-256 of the supplied ZIP
@@ -6,11 +6,14 @@ Starter identity, SHA-256 of the supplied ZIP
 
 The submitted source replaces the starter internals. It retains the supplied data, setup and generation tools, HTTP contracts and rehearsal. Use the manifest to identify the exact replacement tree. The original archive is the baseline.
 
-## Work and acceptance
+|Board item|Owner|Acceptance|Depends on|State|
+|---|---|---|---|---|
+|U1 Director plans|241833|Budget feasible and zone-aware optimum|Catalogue|Implemented, independent tests supplied|
+|U2 Observer reports|241833|Contiguous revisions and safe retry|U1|Local form inspected, replica check pending|
+|U3 Analyst publishes|241833|Reproduce v4 and v9 from inputs|U2|Offline calculations recorded|
+|U4 Operations|241833|Two replicas recover with matching keys|U2|Deployment and load checks pending|
 
-See [the local board](project/BOARD.md) for the five tasks, dependencies, acceptance checks and supporting files. The starter is commit 8e16534. Commit 337cfbd preserves the first submission. Commit 71884cc adds the recovery drill. The 241833-r2 tag records the split services and results. The ZIP includes project/commits.txt and project/Umbra.bundle.
-
-A task is complete after the implementation passes the stated checks, an independent reviewer approves it, and the same image is deployed and checked for recovery. The local evidence includes [browser tests](evidence/browser.txt), [unit tests](evidence/unit.tap), [database checks](evidence/storage.json) and the [incident record](evidence/incident.txt).
+Done requires working code, passing independent checks, review, deployment of the same digest and recovery evidence. No board transition, human review or Git history was fabricated.
 
 ## Decisions and self-review
 
@@ -20,8 +23,4 @@ A task is complete after the implementation passes the stated checks, an indepen
 4. The starter included tangencies, added clock corrections and could accept skipped revisions. The replacement explicitly excludes tangency, subtracts clock and enforces exact increments. See tests/science.test.js. The observed H4 values agree with the supplied independent estimates.
 5. A local browser check showed sign-in returning to the default campaign. The corrected route uses the saved destination. evidence/viewport.txt records the same named campaign across three roles. This was automated, not an independent human usability session.
 
-## AI use and remaining work
-
-AI assisted with code, test design, local test runs, screenshots and report drafting. The scripts used the supplied data and checked the two expected Meridian probabilities. The local branch and PR text are available for review. No external approval, GitHub board activity, hosted build or image promotion is claimed.
-
-The browser test covered draft recovery at 390 pixels. A separate usability session with a new operator remains open. Ask the operator to recover a negative HIT draft after a refresh. Record the difficulty, change the form if needed and repeat the task.
+AI assisted with code, test design, screenshots and report drafting. The archive contains local browser and offline scientific evidence only. Human usability task pending: ask a new operator to recover a negative HIT draft, record their difficulty, revise the form and repeat. Actual PR, commit, check-run, image digest, approval and recovery references remain unavailable.

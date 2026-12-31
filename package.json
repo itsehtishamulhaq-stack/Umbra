@@ -17,13 +17,7 @@
     "smoke": "node scripts/rehearsal.cjs",
     "field": "node scripts/field.cjs",
     "evaluate": "node scripts/evaluate.cjs",
-    "check": "prettier --check src web tests scripts && tsc --noEmit",
-    "frontend": "vite web --host 127.0.0.1 --port 5173 --strictPort",
-    "backend": "tsc && node dist/main.js",
-    "build:frontend": "vite build web --outDir ../public --emptyOutDir",
-    "build:backend": "tsc",
-    "start:frontend": "vite preview web --port 5173 --strictPort",
-    "start:backend": "node dist/main.js"
+    "check": "prettier --check src web tests scripts && tsc --noEmit"
   },
   "dependencies": {
     "@nestjs/common": "^11.1.6",

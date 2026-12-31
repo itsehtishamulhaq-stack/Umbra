@@ -1,0 +1,48 @@
+[Nest] 68  - 12/31/2026, 1:28:40 PM     LOG [NestFactory] Starting Nest application...
+[Nest] 68  - 12/31/2026, 1:28:40 PM     LOG [InstanceLoader] JwtModule dependencies initialized +12ms
+[Nest] 68  - 12/31/2026, 1:28:40 PM     LOG [InstanceLoader] App dependencies initialized +1ms
+[Nest] 68  - 12/31/2026, 1:28:40 PM     LOG [RoutesResolver] Public {/}: +8ms
+[Nest] 68  - 12/31/2026, 1:28:40 PM     LOG [RouterExplorer] Mapped {/login, POST} route +4ms
+[Nest] 68  - 12/31/2026, 1:28:40 PM     LOG [RouterExplorer] Mapped {/health, GET} route +0ms
+[Nest] 68  - 12/31/2026, 1:28:40 PM     LOG [RouterExplorer] Mapped {/metrics, GET} route +1ms
+[Nest] 68  - 12/31/2026, 1:28:40 PM     LOG [RoutesResolver] Api {/}: +0ms
+[Nest] 68  - 12/31/2026, 1:28:40 PM     LOG [RouterExplorer] Mapped {/api/sky, GET} route +1ms
+[Nest] 68  - 12/31/2026, 1:28:40 PM     LOG [RouterExplorer] Mapped {/api/search, GET} route +1ms
+[Nest] 68  - 12/31/2026, 1:28:40 PM     LOG [RouterExplorer] Mapped {/api/score, GET} route +0ms
+[Nest] 68  - 12/31/2026, 1:28:40 PM     LOG [RouterExplorer] Mapped {/api/compare, GET} route +1ms
+[Nest] 68  - 12/31/2026, 1:28:40 PM     LOG [RouterExplorer] Mapped {/api/night/:name, GET} route +0ms
+[Nest] 68  - 12/31/2026, 1:28:40 PM     LOG [RouterExplorer] Mapped {/api/night/:name/review, GET} route +1ms
+[Nest] 68  - 12/31/2026, 1:28:40 PM     LOG [RouterExplorer] Mapped {/api/night/:name/events, GET} route +0ms
+[Nest] 68  - 12/31/2026, 1:28:40 PM     LOG [RouterExplorer] Mapped {/api/night/:name, POST} route +0ms
+[Nest] 68  - 12/31/2026, 1:28:40 PM     LOG [RouterExplorer] Mapped {/catalogue, GET} route +0ms
+[Nest] 68  - 12/31/2026, 1:28:40 PM     LOG [RouterExplorer] Mapped {/campaigns/:name, GET} route +1ms
+[Nest] 68  - 12/31/2026, 1:28:40 PM     LOG [RouterExplorer] Mapped {/campaigns/:name/events, GET} route +0ms
+[Nest] 68  - 12/31/2026, 1:28:40 PM     LOG [RouterExplorer] Mapped {/campaigns/:name/export, GET} route +0ms
+[Nest] 68  - 12/31/2026, 1:28:40 PM     LOG [RouterExplorer] Mapped {/campaigns/:name/events, POST} route +0ms
+[Nest] 68  - 12/31/2026, 1:28:40 PM     LOG [RouterExplorer] Mapped {/campaigns/:name/search, POST} route +0ms
+[Nest] 68  - 12/31/2026, 1:28:40 PM     LOG [RouterExplorer] Mapped {/campaigns/:name/score, POST} route +1ms
+[Nest] 68  - 12/31/2026, 1:28:40 PM     LOG [RouterExplorer] Mapped {/campaigns/:name/preview, GET} route +0ms
+[Nest] 68  - 12/31/2026, 1:28:40 PM     LOG [NestApplication] Nest application successfully started +1ms
+{"time":"2026-12-31T08:28:42.444Z","request":"9d2c6f52-3325-4e39-8697-27645d5690ce","instance":"local","method":"GET","path":"/campaigns/view-1798705722287/planning","status":200,"ms":8.543711000000258}
+{"time":"2026-12-31T08:28:42.504Z","request":"21b089e7-d745-4397-b28f-2f466ba82ba3","instance":"local","method":"GET","path":"/assets/index-BLBvhjAE.css","status":200,"ms":10.901850000000195}
+{"time":"2026-12-31T08:28:42.506Z","request":"dd4af2f8-37da-4c77-8dd4-9547d314f36c","instance":"local","method":"GET","path":"/assets/index-BWAxtAu3.js","status":200,"ms":13.187671999999566}
+{"time":"2026-12-31T08:28:42.853Z","request":"4a61be1d-7d4f-45f4-9763-e53e6f7ec4bb","instance":"local","method":"POST","path":"/login","status":201,"ms":75.22989400000006}
+{"time":"2026-12-31T08:28:42.925Z","request":"97cf060a-cdf2-4282-97a8-e1c50ca3cdb6","instance":"local","method":"GET","path":"/campaigns/view-1798705722287","status":200,"ms":37.25833600000033}
+{"time":"2026-12-31T08:28:43.043Z","request":"677ec74b-a797-4c69-915c-400a10d1e71c","instance":"local","method":"POST","path":"/campaigns/view-1798705722287/search","status":201,"ms":50.653526000000056}
+{"time":"2026-12-31T08:28:43.277Z","request":"8601913e-fc4c-4425-bf63-a685f4f3a360","instance":"local","method":"POST","path":"/campaigns/view-1798705722287/score","status":201,"ms":4.4458700000000135}
+{"time":"2026-12-31T08:28:43.436Z","request":"35786944-53fe-4a01-812f-9de85a16c8ea","instance":"local","method":"POST","path":"/api/night/view-1798705722287","status":201,"ms":7.719669999999951}
+{"time":"2026-12-31T08:28:43.554Z","request":"a62e44ea-2ff3-4cac-a84c-946ae187c4a7","instance":"local","method":"GET","path":"/campaigns/view-1798705722287","status":200,"ms":17.36456300000009}
+{"time":"2026-12-31T08:28:43.953Z","request":"cc5aee7b-e161-4db3-8d3f-ccc4505bdf4a","instance":"local","method":"POST","path":"/campaigns/view-1798705722287/score","status":201,"ms":11.184223999999631}
+{"time":"2026-12-31T08:28:44.360Z","request":"b8539700-8c0c-47fa-88f9-3deea9665411","instance":"local","method":"POST","path":"/api/night/view-1798705722287","status":201,"ms":9.551319999999578}
+{"time":"2026-12-31T08:28:44.471Z","request":"35639c03-1a24-4030-bc24-09bea9518738","instance":"local","method":"GET","path":"/campaigns/view-1798705722287","status":200,"ms":36.17829899999924}
+{"time":"2026-12-31T08:28:46.419Z","request":"4e9cf6f9-a251-45f2-a50a-ce315d5e1c9c","instance":"local","method":"GET","path":"/campaigns/view-1798705722287/observe","status":200,"ms":6.682732000000215}
+{"time":"2026-12-31T08:28:46.456Z","request":"7fa0f1ba-418f-4108-9b9c-5c03e6002b4d","instance":"local","method":"GET","path":"/assets/index-BWAxtAu3.js","status":200,"ms":11.542900000000373}
+{"time":"2026-12-31T08:28:46.457Z","request":"205db24a-2958-49bb-8844-c065bb94b74b","instance":"local","method":"GET","path":"/assets/index-BLBvhjAE.css","status":200,"ms":7.491193000000749}
+{"time":"2026-12-31T08:28:46.759Z","request":"ec13ac81-1076-4c78-97a2-88c09a54b834","instance":"local","method":"POST","path":"/login","status":201,"ms":5.494426999999632}
+{"time":"2026-12-31T08:28:46.856Z","request":"05bd2a30-6ca8-43b2-865c-010e5dec8883","instance":"local","method":"GET","path":"/campaigns/view-1798705722287","status":200,"ms":9.734472000000096}
+{"time":"2026-12-31T08:28:46.888Z","request":"00ac88ee-2c2b-489e-ad4e-d5d2e96fade7","instance":"local","method":"GET","path":"/campaigns/view-1798705722287","status":200,"ms":5.651992000000064}
+{"time":"2026-12-31T08:28:47.674Z","request":"6947ab0a-67c2-4ac8-8f67-b242223c34f1","instance":"local","method":"GET","path":"/campaigns/view-1798705722287/reconstruct","status":200,"ms":2.4506970000002184}
+{"time":"2026-12-31T08:28:47.713Z","request":"50b0404b-2f8f-4854-af56-5dec51481c07","instance":"local","method":"GET","path":"/assets/index-BWAxtAu3.js","status":200,"ms":14.588916000000609}
+{"time":"2026-12-31T08:28:47.714Z","request":"6df7bf00-302b-4bba-af10-2c60e346af92","instance":"local","method":"GET","path":"/assets/index-BLBvhjAE.css","status":200,"ms":14.923695999999836}
+{"time":"2026-12-31T08:28:47.927Z","request":"e08b931e-e719-438f-8ce8-f3e7945c0b04","instance":"local","method":"POST","path":"/login","status":201,"ms":5.668432999999823}
+{"time":"2026-12-31T08:28:47.964Z","request":"6313445a-35f7-4c5f-929d-825ec8cfc504","instance":"local","method":"GET","path":"/campaigns/view-1798705722287","status":200,"ms":16.725537999999688}

@@ -1,0 +1,1 @@
+SELECT json_build_object('campaign',c.name,'opening',c.opening,'state',c.state,'events',(SELECT json_agg(row_to_json(j) ORDER BY j.version) FROM journal j WHERE j.campaign=c.name)) FROM campaigns c WHERE c.name='meridian';

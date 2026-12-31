@@ -1,0 +1,81 @@
+{
+  "uid": "umbra",
+  "title": "Umbra | Service health",
+  "schemaVersion": 39,
+  "refresh": "5s",
+  "panels": [
+    {
+      "title": "Traffic by replica",
+      "id": 1,
+      "type": "timeseries",
+      "datasource": { "type": "prometheus", "uid": "sky" },
+      "gridPos": { "x": 0, "y": 0, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "expr": "sum by(instance)(rate(umbra_requests_total[2m]))",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "title": "95th percentile · seconds",
+      "id": 2,
+      "type": "timeseries",
+      "datasource": { "type": "prometheus", "uid": "sky" },
+      "gridPos": { "x": 12, "y": 0, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95,sum by(le,instance)(rate(umbra_seconds_bucket[2m])))",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "title": "HTTP errors · fraction",
+      "id": 3,
+      "type": "timeseries",
+      "datasource": { "type": "prometheus", "uid": "sky" },
+      "gridPos": { "x": 0, "y": 8, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "expr": "sum(rate(umbra_requests_total{status=~\"4xx|5xx\"}[2m])) / sum(rate(umbra_requests_total[2m]))",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "title": "Cache hit ratio",
+      "id": 4,
+      "type": "timeseries",
+      "datasource": { "type": "prometheus", "uid": "sky" },
+      "gridPos": { "x": 12, "y": 8, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "expr": "sum(rate(umbra_cache_total{outcome=\"hit\"}[2m])) / sum(rate(umbra_cache_total[2m]))",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "title": "Accepted decisions per second",
+      "id": 5,
+      "type": "timeseries",
+      "datasource": { "type": "prometheus", "uid": "sky" },
+      "gridPos": { "x": 0, "y": 16, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "expr": "sum by(instance)(rate(umbra_decisions_total[2m]))",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "title": "Replica availability",
+      "id": 6,
+      "type": "timeseries",
+      "datasource": { "type": "prometheus", "uid": "sky" },
+      "gridPos": { "x": 12, "y": 16, "w": 12, "h": 8 },
+      "targets": [{ "expr": "up{job=\"umbra\"}", "refId": "A" }]
+    }
+  ]
+}
