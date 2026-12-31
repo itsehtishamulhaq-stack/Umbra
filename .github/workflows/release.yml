@@ -13,7 +13,7 @@ jobs:
       revision: ${{ steps.source.outputs.revision }}
       imported: ${{ steps.source.outputs.imported }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with: {fetch-depth: 0}
       - id: source
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && hashFiles('src/main.ts') == '' && hashFiles('*.zip', 'Umbra.bundle') != ''
@@ -67,11 +67,11 @@ jobs:
     outputs:
       image: ${{ steps.publish.outputs.image }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: ${{ needs.prepare.outputs.revision || github.sha }}
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with: { node-version: 24, cache: npm }
       - run: npm ci
       - run: npm run check && npm run build
@@ -88,14 +88,11 @@ jobs:
           node --env-file=.env --test --test-reporter=junit tests/system.js > integration.xml
           npx playwright install --with-deps chromium
           node --env-file=.env node_modules/@playwright/test/cli.js test tests/console.spec.js --reporter=json > browser.json
-      - uses: aquasecurity/trivy-action@0.33.1
+      - name: Scan the built image with Trivy
         if: always() && hashFiles('health.json') != ''
-        with:
-          image-ref: umbra:local
-          format: json
-          output: container.json
-          severity: CRITICAL,HIGH
-          exit-code: "1"
+        run: |
+          docker save -o "$RUNNER_TEMP/umbra.tar" umbra:local
+          docker run --rm -v "$RUNNER_TEMP/umbra.tar:/image.tar:ro" aquasec/trivy:latest image --input /image.tar --scanners vuln --severity HIGH,CRITICAL --exit-code 1 --format json > container.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -131,7 +128,7 @@ jobs:
     runs-on: [self-hosted, umbra, "${{ matrix.stage }}"]
     environment: ${{ matrix.stage }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: sh ops/release.sh
         env:
           RELEASE_DIR: ${{ vars.RELEASE_DIR }}
