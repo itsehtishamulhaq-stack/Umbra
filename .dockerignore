@@ -1,0 +1,14 @@
+node_modules
+dist
+public
+*.sqlite*
+.env
+.git
+coverage
+*.log
+
+exports/
+
+test-results/
+project/Umbra.bundle
+github-receipt.json
