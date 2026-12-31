@@ -1,0 +1,10 @@
+
+Running 3 tests using 1 worker
+
+(node:142) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1/3] tests/console.spec.js:19:1 › director commits and locks
+[2/3] tests/console.spec.js:26:1 › mobile draft recovery and report
+[3/3] tests/console.spec.js:45:1 › analyst deep link and return to live
+  3 passed (4.0s)

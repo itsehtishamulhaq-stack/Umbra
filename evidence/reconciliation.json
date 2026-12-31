@@ -1,0 +1,98 @@
+{
+  "healthy": {
+    "operations": 1000,
+    "uniqueWrites": 100,
+    "committed": 100,
+    "matched": 100,
+    "unacknowledged": [],
+    "unmatched": [],
+    "p95": 138.29356000000007,
+    "sample": {
+      "client": {
+        "i": 7,
+        "write": true,
+        "key": "decision-7",
+        "url": "api/night/batch-1798706596341-7",
+        "time": "2026-12-31T08:43:17.138Z",
+        "ms": 81.4937369999999,
+        "bytes": 10783,
+        "status": 201,
+        "ok": true,
+        "replica": "west",
+        "request": "c760b45f-64c6-410e-93ca-2737f6f9e41c",
+        "recorded": 1
+      },
+      "log": {
+        "time": "2026-12-31T08:43:17.216Z",
+        "request": "c760b45f-64c6-410e-93ca-2737f6f9e41c",
+        "instance": "west",
+        "method": "POST",
+        "path": "/api/night/batch-1798706596341-7",
+        "status": 201,
+        "ms": 40.43455899999935
+      },
+      "event": {
+        "campaign": "batch-1798706596341-7",
+        "key": "decision-7",
+        "version": "1",
+        "actor": "director",
+        "request": "c760b45f-64c6-410e-93ca-2737f6f9e41c",
+        "time": "2026-12-31 13:43:17.207468+05"
+      }
+    }
+  },
+  "interrupted": {
+    "operations": 1000,
+    "uniqueWrites": 100,
+    "committed": 100,
+    "matched": 100,
+    "unacknowledged": [],
+    "unmatched": [],
+    "p95": 80.1119020000001,
+    "sample": {
+      "client": {
+        "i": 7,
+        "write": true,
+        "key": "decision-7",
+        "url": "api/night/batch-1798706600138-7",
+        "time": "2026-12-31T08:43:20.552Z",
+        "ms": 58.44111899999996,
+        "bytes": 10783,
+        "status": 201,
+        "ok": true,
+        "replica": "east",
+        "request": "00d96512-0908-4a40-8d9d-0ca2e5e87368",
+        "recorded": 1
+      },
+      "log": {
+        "time": "2026-12-31T08:43:20.602Z",
+        "request": "00d96512-0908-4a40-8d9d-0ca2e5e87368",
+        "instance": "east",
+        "method": "POST",
+        "path": "/api/night/batch-1798706600138-7",
+        "status": 201,
+        "ms": 34.84898299999986
+      },
+      "event": {
+        "campaign": "batch-1798706600138-7",
+        "key": "decision-7",
+        "version": "1",
+        "actor": "director",
+        "request": "00d96512-0908-4a40-8d9d-0ca2e5e87368",
+        "time": "2026-12-31 13:43:20.600088+05"
+      }
+    }
+  },
+  "after": [
+    "west",
+    "east",
+    "west",
+    "east",
+    "west",
+    "east",
+    "west",
+    "east",
+    "west",
+    "east"
+  ]
+}

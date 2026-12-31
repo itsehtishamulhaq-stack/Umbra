@@ -1,0 +1,18 @@
+waiting for server to start.... done
+server started
+{"ok":true,"release":"337cfbd","node":"local","instance":"local"}
+rollback-test 1 Draft 
+rollback-test 2 Live 
+rollback-test 3 Live Bannu
+rollback-test 4 Live Dadu
+rollback-test 5 Live Gul
+rollback-test 6 Live Jhelum
+rollback-test 7 Live Kaghan
+rollback-test 8 Live Gul
+rollback-test 9 Sealed 
+Authenticated export matched sealed version 9
+{"ok":true,"release":"390ec39","node":"local","instance":"local"}
+Authenticated export matched sealed version 9
+{"ok":true,"release":"337cfbd","node":"local","instance":"local"}
+Authenticated export matched sealed version 9
+Native API rollback passed on the same PostgreSQL database.

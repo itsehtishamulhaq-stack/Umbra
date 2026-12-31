@@ -1,0 +1,51 @@
+{
+  "reads": [
+    {
+      "label": "cold",
+      "key": "umbra:v1:cache-drill:1",
+      "cached": false,
+      "version": 1,
+      "ms": 10.623560999999995
+    },
+    {
+      "label": "warm",
+      "key": "umbra:v1:cache-drill:1",
+      "cached": true,
+      "version": 1,
+      "ms": 4.682749000000001
+    },
+    {
+      "label": "after write",
+      "key": "umbra:v1:cache-drill:2",
+      "cached": false,
+      "version": 2,
+      "ms": 5.035375999999985
+    },
+    {
+      "label": "historical",
+      "key": "umbra:v1:cache-drill:1",
+      "cached": true,
+      "version": 1,
+      "ms": 7.8972009999999955
+    },
+    {
+      "label": "redis stopped",
+      "key": "umbra:v1:cache-drill:2",
+      "cached": null,
+      "version": 2,
+      "ms": 22.537970000000087
+    },
+    {
+      "label": "write without redis",
+      "key": "umbra:v1:cache-drill:4",
+      "cached": null,
+      "version": 4,
+      "ms": 3.9609290000000783
+    }
+  ],
+  "lock": {
+    "sqlState": "55P03",
+    "waitMs": 353.646727,
+    "otherCampaignMs": 4.604586999999924
+  }
+}

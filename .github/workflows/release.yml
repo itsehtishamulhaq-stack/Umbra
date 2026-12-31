@@ -13,7 +13,7 @@ jobs:
       revision: ${{ steps.source.outputs.revision }}
       imported: ${{ steps.source.outputs.imported }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with: {fetch-depth: 0}
       - id: source
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && hashFiles('src/main.ts') == '' && hashFiles('*.zip', 'Umbra.bundle') != ''
@@ -67,11 +67,11 @@ jobs:
     outputs:
       image: ${{ steps.publish.outputs.image }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: ${{ needs.prepare.outputs.revision || github.sha }}
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with: { node-version: 24, cache: npm }
       - run: npm ci
       - run: npm run check && npm run build
@@ -79,7 +79,10 @@ jobs:
       - id: audit
         continue-on-error: true
         run: npm audit --omit=dev --audit-level=high --json > audit.json
-      - run: node scripts/setup.cjs && docker build -t umbra:local . && docker compose up --no-build -d --wait --wait-timeout 150
+      - name: Build and start the isolated Compose stack
+        env:
+          RELEASE: ${{ github.sha }}
+        run: node scripts/setup.cjs && docker build -t umbra:local . && docker compose up --no-build -d --wait --wait-timeout 150
       - run: docker compose ps > services.txt && curl -fsS http://127.0.0.1:8080/health | tee health.json
       - name: Integration and browser journeys
         run: |
@@ -88,14 +91,66 @@ jobs:
           node --env-file=.env --test --test-reporter=junit tests/system.js > integration.xml
           npx playwright install --with-deps chromium
           node --env-file=.env node_modules/@playwright/test/cli.js test tests/console.spec.js --reporter=json > browser.json
-      - uses: aquasecurity/trivy-action@0.33.1
+      - name: Verify isolated deployment and image rollback
+        if: success() && steps.audit.outcome == 'success'
+        shell: bash
+        run: |
+          exec > >(tee rollback.txt) 2>&1
+          set -euo pipefail
+          test "${GITHUB_ACTIONS:-}" = true
+          test "${{ runner.environment }}" = github-hosted
+          export BASE_URL=http://127.0.0.1:8080
+          export RELEASE="$GITHUB_SHA"
+          prior=$(docker image inspect umbra:local --format '{{.Id}}')
+          echo "Revision $RELEASE"
+          echo "Workflow run $GITHUB_RUN_ID"
+          echo "Verified local Docker image $prior"
+          node --env-file=.env scripts/field.cjs data/meridian.json rollback-proof
+          node src/replay.js exports/rollback-proof.json 9
+          verify() {
+            curl --retry 10 --retry-connrefused -fsS "$BASE_URL/health" | jq -e --arg r "$RELEASE" '.ok and .release==$r'
+            for svc in east west; do
+              cid=$(docker compose ps -q "$svc")
+              test "$(docker inspect --format '{{.Image}}' "$cid")" = "$prior"
+              echo "$svc running $prior"
+            done
+            test "$(docker compose exec -T db psql -U sky -d sky -Atc "SELECT count(*) FROM journal WHERE campaign='rollback-proof'")" = 9
+            test "$(docker compose exec -T db psql -U sky -d sky -Atc "SELECT version FROM campaigns WHERE name='rollback-proof' AND state->>'phase'='Sealed'")" = 9
+            echo 'PostgreSQL confirmed sealed version 9 and nine journal entries'
+            node --env-file=.env <<'NODE'
+          const assert = require('node:assert/strict');
+          const {request,login} = require('./scripts/rehearsal.cjs');
+          const expected = require('./exports/rollback-proof.json');
+          (async () => {
+            const actual = await request('campaigns/rollback-proof/export',await login('analyst'));
+            assert.equal(actual.state.phase,'Sealed');
+            assert.equal(actual.state.version,9);
+            for (const key of ['state','events','result','opening']) assert.deepEqual(actual[key],expected[key]);
+            console.log("Authenticated export matches all nine decisions and sealed result",actual.result.verdict);
+          })().catch(e=>{ console.error(e.message);process.exitCode=1 });
+          NODE
+          }
+          verify
+          # This test image fails before it can serve requests or write data.
+          printf 'FROM umbra:local\nCMD ["node","-e","process.exit(42)"]\n' | docker build -t umbra:failed -
+          IMAGE=umbra:failed docker compose up -d --no-build --no-deps --force-recreate east west
+          for svc in east west; do
+            cid=$(docker compose ps -aq "$svc")
+            test "$(timeout 20 docker wait "$cid")" = 42
+            echo "Detected failed candidate on $svc with expected exit 42"
+          done
+          docker tag "$prior" umbra:rollback
+          IMAGE=umbra:rollback docker compose up -d --no-build --no-deps --force-recreate --wait --wait-timeout 90 east west
+          docker compose restart edge
+          docker compose up -d --no-deps --no-recreate --wait --wait-timeout 45 edge
+          verify
+          node --env-file=.env scripts/rehearsal.cjs
+          echo "Rollback passed on the original database."
+      - name: Scan the built image with Trivy
         if: always() && hashFiles('health.json') != ''
-        with:
-          image-ref: umbra:local
-          format: json
-          output: container.json
-          severity: CRITICAL,HIGH
-          exit-code: "1"
+        run: |
+          docker save -o "$RUNNER_TEMP/umbra.tar" umbra:local
+          docker run --rm -v "$RUNNER_TEMP/umbra.tar:/image.tar:ro" aquasec/trivy:latest image --input /image.tar --scanners vuln --severity HIGH,CRITICAL --exit-code 1 --format json > container.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -105,6 +160,7 @@ jobs:
             audit.json
             container.json
             browser.json
+            rollback.txt
             services.txt
             health.json
       - name: Enforce dependency audit
@@ -131,10 +187,11 @@ jobs:
     runs-on: [self-hosted, umbra, "${{ matrix.stage }}"]
     environment: ${{ matrix.stage }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: sh ops/release.sh
         env:
           RELEASE_DIR: ${{ vars.RELEASE_DIR }}
           STAGE: ${{ matrix.stage }}
           RELEASE: ${{ github.sha }}
           IMAGE: ${{ needs.verify.outputs.image }}
+

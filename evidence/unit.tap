@@ -1,0 +1,226 @@
+TAP version 13
+# Subtest: central crossing
+ok 1 - central crossing
+  ---
+  duration_ms: 1.707601
+  type: 'test'
+  ...
+# Subtest: tangent
+ok 2 - tangent
+  ---
+  duration_ms: 0.230158
+  type: 'test'
+  ...
+# Subtest: outside
+ok 3 - outside
+  ---
+  duration_ms: 0.087616
+  type: 'test'
+  ...
+# Subtest: negative half rounds upward
+ok 4 - negative half rounds upward
+  ---
+  duration_ms: 0.128685
+  type: 'test'
+  ...
+# Subtest: sub-millisecond hit
+ok 5 - sub-millisecond hit
+  ---
+  duration_ms: 0.106249
+  type: 'test'
+  ...
+# Subtest: reject duplicate
+ok 6 - reject duplicate
+  ---
+  duration_ms: 0.42294
+  type: 'test'
+  ...
+# Subtest: reject wind
+ok 7 - reject wind
+  ---
+  duration_ms: 0.175264
+  type: 'test'
+  ...
+# Subtest: reject humidity
+ok 8 - reject humidity
+  ---
+  duration_ms: 1.193411
+  type: 'test'
+  ...
+# Subtest: reject cloud
+ok 9 - reject cloud
+  ---
+  duration_ms: 0.391502
+  type: 'test'
+  ...
+# Subtest: reject speed
+ok 10 - reject speed
+  ---
+  duration_ms: 3.442174
+  type: 'test'
+  ...
+# Subtest: reject weight
+ok 11 - reject weight
+  ---
+  duration_ms: 0.204904
+  type: 'test'
+  ...
+# Subtest: reject radius
+ok 12 - reject radius
+  ---
+  duration_ms: 0.137586
+  type: 'test'
+  ...
+# Subtest: reject limit
+ok 13 - reject limit
+  ---
+  duration_ms: 0.07336
+  type: 'test'
+  ...
+# Subtest: reject offset
+ok 14 - reject offset
+  ---
+  duration_ms: 0.173578
+  type: 'test'
+  ...
+# Subtest: reject cost
+ok 15 - reject cost
+  ---
+  duration_ms: 0.101178
+  type: 'test'
+  ...
+# Subtest: unfamiliar site
+ok 16 - unfamiliar site
+  ---
+  duration_ms: 0.186625
+  type: 'test'
+  ...
+# Subtest: reject invalid plan 
+ok 17 - reject invalid plan 
+  ---
+  duration_ms: 0.054118
+  type: 'test'
+  ...
+# Subtest: reject invalid plan Gul,Gul
+ok 18 - reject invalid plan Gul,Gul
+  ---
+  duration_ms: 0.025095
+  type: 'test'
+  ...
+# Subtest: reject invalid plan unknown
+ok 19 - reject invalid plan unknown
+  ---
+  duration_ms: 0.020635
+  type: 'test'
+  ...
+# Subtest: reject invalid plan Haro,Eagle,Indus,Gul
+ok 20 - reject invalid plan Haro,Eagle,Indus,Gul
+  ---
+  duration_ms: 0.020438
+  type: 'test'
+  ...
+# Subtest: exclusion with no sites
+ok 21 - exclusion with no sites
+  ---
+  duration_ms: 0.211894
+  type: 'test'
+  ...
+# Subtest: absent
+ok 22 - absent
+  ---
+  duration_ms: 0.062257
+  type: 'test'
+  ...
+# Subtest: cloud
+ok 23 - cloud
+  ---
+  duration_ms: 0.018405
+  type: 'test'
+  ...
+# Subtest: miss
+ok 24 - miss
+  ---
+  duration_ms: 0.018313
+  type: 'test'
+  ...
+# Subtest: miss against hit
+ok 25 - miss against hit
+  ---
+  duration_ms: 0.016682
+  type: 'test'
+  ...
+# Subtest: hit against miss
+ok 26 - hit against miss
+  ---
+  duration_ms: 0.014657
+  type: 'test'
+  ...
+# Subtest: 200ms error
+ok 27 - 200ms error
+  ---
+  duration_ms: 0.018179
+  type: 'test'
+  ...
+# Subtest: MISS forbids contacts
+ok 28 - MISS forbids contacts
+  ---
+  duration_ms: 0.124592
+  type: 'test'
+  ...
+# Subtest: strict time order
+ok 29 - strict time order
+  ---
+  duration_ms: 0.061642
+  type: 'test'
+  ...
+# Subtest: lock needs selection
+ok 30 - lock needs selection
+  ---
+  duration_ms: 0.051628
+  type: 'test'
+  ...
+# Subtest: cannot seal pending
+ok 31 - cannot seal pending
+  ---
+  duration_ms: 0.141051
+  type: 'test'
+  ...
+# Subtest: skip revision
+ok 32 - skip revision
+  ---
+  duration_ms: 0.09621
+  type: 'test'
+  ...
+# Subtest: subtract signed calibration
+ok 33 - subtract signed calibration
+  ---
+  duration_ms: 0.120579
+  type: 'test'
+  ...
+# Subtest: extreme residuals
+ok 34 - extreme residuals
+  ---
+  duration_ms: 0.906872
+  type: 'test'
+  ...
+# Subtest: two clear sites and 80 percent
+ok 35 - two clear sites and 80 percent
+  ---
+  duration_ms: 0.667975
+  type: 'test'
+  ...
+# Subtest: seed 241833 independent exhaustive optimum
+ok 36 - seed 241833 independent exhaustive optimum
+  ---
+  duration_ms: 29.117765
+  type: 'test'
+  ...
+1..36
+# tests 36
+# suites 0
+# pass 36
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 231.808379

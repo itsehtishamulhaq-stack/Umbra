@@ -1,0 +1,9 @@
+meridian 1 Draft 
+meridian 2 Live 
+meridian 3 Live Bannu
+meridian 4 Live Dadu
+meridian 5 Live Gul
+meridian 6 Live Jhelum
+meridian 7 Live Kaghan
+meridian 8 Live Gul
+meridian 9 Sealed 

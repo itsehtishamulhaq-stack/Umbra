@@ -1,0 +1,1 @@
+2026/12/31 13:43:21 [error] 137#137: *1381 connect() failed (111: Connection refused) while connecting to upstream, client: 127.0.0.1, server: , request: "GET /api/night/batch-1798706600138-seed HTTP/1.1", upstream: "http://127.0.0.1:13002/api/night/batch-1798706600138-seed", host: "127.0.0.1:18080"
