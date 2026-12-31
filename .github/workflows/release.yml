@@ -1,0 +1,140 @@
+name: Umbra release
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+    outputs:
+      ready: ${{ steps.ready.outputs.ready }}
+      revision: ${{ steps.source.outputs.revision }}
+      imported: ${{ steps.source.outputs.imported }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - id: source
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && hashFiles('src/main.ts') == '' && hashFiles('*.zip', 'Umbra.bundle') != ''
+        run: |
+          set -euo pipefail
+          if test -f Umbra.bundle; then
+            cp Umbra.bundle "$RUNNER_TEMP/Umbra.bundle"
+          else
+            unzip -p ./*.zip project/Umbra.bundle > "$RUNNER_TEMP/Umbra.bundle"
+          fi
+          cd "$RUNNER_TEMP"
+          echo '2dd5aa8e9ac7b2c6f8ffeb6d2b7da9b70c442ec17727c83451a2fa3b47245b0f  Umbra.bundle' | sha256sum -c -
+          cd "$GITHUB_WORKSPACE"
+          git fetch --no-tags "$RUNNER_TEMP/Umbra.bundle" refs/heads/main:refs/import/base refs/heads/feature/U4-recovery:refs/import/recovery
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          # Keep the workflow reviewed in the web editor on both branches.
+          snapshot() {
+            git read-tree "refs/import/$1"
+            git restore --staged --source=HEAD .github
+            git write-tree
+          }
+          base=$(snapshot base)
+          tip=$(snapshot recovery)
+          publish() {
+            first=$(git commit-tree "$base" -p HEAD ${1:-} -m 'Import Umbra r1 baseline (337cfbd)')
+            last=$(git commit-tree "$tip" -p "$first" ${2:-} -m 'U4: split services, recover a replica and verify the restored journal (22f4fed)')
+            git push --atomic origin "$first:refs/heads/main" "$last:refs/heads/feature/U4-recovery"
+          }
+          publish '-p refs/import/base' '-p refs/import/recovery' || publish
+          echo "revision=$last" >> "$GITHUB_OUTPUT"
+          echo "imported=yes" >> "$GITHUB_OUTPUT"
+      - id: ready
+        if: steps.source.outputs.imported == 'yes' || hashFiles('src/main.ts') != ''
+        run: echo "ready=yes" >> "$GITHUB_OUTPUT"
+      - name: File the five work items
+        if: steps.source.outputs.imported == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git show refs/import/recovery:project/stories.json | jq -c '.[]' | while read -r item; do
+            title=$(jq -r '.id + " " + .title' <<< "$item")
+            body=$(jq -r '[.criteria,"Depends on " + .depends,"Evidence — " + .evidence,.status + ". " + .review] | join("\n\n")' <<< "$item")
+            gh issue create --title "$title" --body "$body" --assignee "$GITHUB_REPOSITORY_OWNER"
+          done
+  verify:
+    needs: prepare
+    if: always() && needs.prepare.outputs.ready == 'yes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      image: ${{ steps.publish.outputs.image }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.revision || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run check && npm run build
+      - run: node --test --test-reporter=junit tests/*.test.js > unit.xml
+      - id: audit
+        continue-on-error: true
+        run: npm audit --omit=dev --audit-level=high --json > audit.json
+      - run: node scripts/setup.cjs && docker build -t umbra:local . && docker compose up --no-build -d --wait --wait-timeout 150
+      - run: docker compose ps > services.txt && curl -fsS http://127.0.0.1:8080/health | tee health.json
+      - name: Integration and browser journeys
+        run: |
+          export BASE_URL=http://127.0.0.1:8080
+          export WEB_URL=$BASE_URL
+          node --env-file=.env --test --test-reporter=junit tests/system.js > integration.xml
+          npx playwright install --with-deps chromium
+          node --env-file=.env node_modules/@playwright/test/cli.js test tests/console.spec.js --reporter=json > browser.json
+      - uses: aquasecurity/trivy-action@0.33.1
+        if: always() && hashFiles('health.json') != ''
+        with:
+          image-ref: umbra:local
+          format: json
+          output: container.json
+          severity: CRITICAL,HIGH
+          exit-code: "1"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: verification
+          path: |
+            *.xml
+            audit.json
+            container.json
+            browser.json
+            services.txt
+            health.json
+      - name: Enforce dependency audit
+        if: steps.audit.outcome != 'success'
+        run: exit 1
+      - id: publish
+        if: needs.prepare.outputs.imported != 'yes' && github.ref == 'refs/heads/main' && vars.ENABLE_RELEASE == 'yes'
+        env:
+          TOKEN: ${{ secrets.GHCR_WRITE }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          image=ghcr.io/${GITHUB_REPOSITORY,,}
+          docker tag umbra:local "$image:$GITHUB_SHA"
+          docker push "$image:$GITHUB_SHA"
+          echo "image=$(docker inspect --format='{{index .RepoDigests 0}}' "$image:$GITHUB_SHA")" >> "$GITHUB_OUTPUT"
+  deploy:
+    if: needs.verify.outputs.image != '' && github.ref == 'refs/heads/main' && vars.ENABLE_RELEASE == 'yes'
+    needs: verify
+    strategy:
+      max-parallel: 1
+      fail-fast: true
+      matrix:
+        stage: [staging, examination]
+    runs-on: [self-hosted, umbra, "${{ matrix.stage }}"]
+    environment: ${{ matrix.stage }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh ops/release.sh
+        env:
+          RELEASE_DIR: ${{ vars.RELEASE_DIR }}
+          STAGE: ${{ matrix.stage }}
+          RELEASE: ${{ github.sha }}
+          IMAGE: ${{ needs.verify.outputs.image }}
