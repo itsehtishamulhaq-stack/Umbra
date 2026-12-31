@@ -1,0 +1,13 @@
+Replica recovery on 31 December 2026
+
+This run used separate React and API processes. NGINX routed requests to two NestJS processes on one Linux machine. Both used PostgreSQL and Redis. Prometheus monitored them. Grafana loaded the dashboard. The services ran directly on the machine. Docker was unavailable.
+
+Each run started with 100 warm-up reads. Then 20 clients made 900 live reads and 100 plan changes in separate campaigns. With both replicas up, east and west handled 500 requests each. The time for 95% of reads was at most 138.29 ms. Throughput was 469.63 operations per second.
+
+During the second run the script stopped west after the first 250 operations were issued. West stopped at 08:43:21.056 UTC. East handled 876 requests and west handled 124. Read p95 was 80.11 ms. Throughput was 495.29 operations per second. Both runs lasted about two seconds. The lower second p95 does not show that one replica is faster. Cache state and timing can change the result.
+
+Prometheus showed the lost redundancy alert firing at 08:43:40.591 UTC. The script restarted west. Its health check passed at 08:43:42.224 UTC, 21.168 seconds after the stop. By 08:43:53 ten probes showed both replica names and the alert had cleared. See timeline.txt, outage-alert.json, recovered-alerts.json and after-recovery.ndjson.
+
+There were no unexpected client failures or timeouts. In each run all 100 accepted keys matched a single journal row for their campaign. For example, request c760b45f-64c6-410e-93ca-2737f6f9e41c reached west and saved decision-7 at version 1. Run node ops/reconcile.js from the project root to check the records.
+
+A backup was restored to a second PostgreSQL instance. Replaying Meridian gave H4 about 60.14% at version 4 and 99.82% at version 9. The restored campaign matched the live export. For a longer exercise, keep one replica down for the whole measured period and repeat on separate hosts. This drill only covered losing one API process.

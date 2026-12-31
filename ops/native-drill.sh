@@ -26,13 +26,14 @@ node dist/main.js migrate
 east(){ INSTANCE=east PORT=13001 node dist/main.js >"$tmp/east.log" 2>&1 & eastpid=$!; }
 west(){ INSTANCE=west PORT=13002 node dist/main.js >>"$tmp/west.log" 2>&1 & westpid=$!; }
 east; west
+node web/serve.cjs > "$tmp/web.log" 2>&1 &
 {
  echo "pid $tmp/nginx.pid; error_log $tmp/edge.log; events { worker_connections 1024; } http { access_log off; client_body_temp_path $tmp/body; proxy_temp_path $tmp/proxy; fastcgi_temp_path $tmp/fastcgi; uwsgi_temp_path $tmp/uwsgi; scgi_temp_path $tmp/scgi;"
- sed 's/east:3000/127.0.0.1:13001/g;s/west:3000/127.0.0.1:13002/g;s/listen 80;/listen 127.0.0.1:18080;/' ops/nginx.conf
+ sed 's/frontend:5173/127.0.0.1:5173/g;s/east:3000/127.0.0.1:13001/g;s/west:3000/127.0.0.1:13002/g;s/listen 80;/listen 127.0.0.1:18080;/' ops/nginx.conf
  echo '}'
 } > "$tmp/nginx.conf"
 nginx -e stderr -p "$tmp" -c "$tmp/nginx.conf" -g 'daemon off;' &
-sed -e "s|/etc/prometheus/alerts.yml|$base/ops/alerts.yml|" -e 's/east:3000/127.0.0.1:13001/g;s/west:3000/127.0.0.1:13002/g' ops/prometheus.yml > "$tmp/prom.yml"
+sed -e "s|/etc/prometheus/alerts.yml|$base/ops/alerts.yml|" -e 's/frontend:5173/127.0.0.1:5173/g;s/east:3000/127.0.0.1:13001/g;s/west:3000/127.0.0.1:13002/g' ops/prometheus.yml > "$tmp/prom.yml"
 prometheus --config.file="$tmp/prom.yml" --storage.tsdb.path="$tmp/metrics" --web.listen-address=127.0.0.1:19090 > "$tmp/prom.log" 2>&1 &
 if [ -n "${GRAFANA_HOME:-}" ]; then
  mkdir -p "$tmp"/provisioning/{dashboards,datasources}
@@ -46,6 +47,8 @@ wait_api 13001; wait_api 13002
 stamp(){ echo "$(date -u '+%Y-%m-%dT%H:%M:%S.%3NZ') $1" | tee -a evidence/timeline.txt; }
 : >evidence/timeline.txt
 stamp begin
+curl -fsS "$BASE_URL/campaigns/meridian/planning" | grep -q "id=\"root\""
+curl -fsS "$BASE_URL/service/health" > evidence/gateway-health.json
 node scripts/field.cjs data/meridian.json meridian > evidence/field.txt
 psql -X -v ON_ERROR_STOP=1 -f ops/history.sql > evidence/history-plan.txt
 node --test tests/system.js > evidence/integration.tap
@@ -84,6 +87,10 @@ node ops/restore.js "$tmp/copy.json" exports/meridian.json
 node src/replay.js exports/restored.json > evidence/restore-result.json
 node src/replay.js exports/restored.json 4 > evidence/restore-v4.json
 stamp restored
+cp "$tmp/edge.log" evidence/nginx-errors.txt
+cp exports/meridian.json evidence/meridian-live.json
+cp exports/restored.json evidence/meridian-restored.json
+node ops/reconcile.js
 if [ -n "${GRAFANA_HOME:-}" ];then curl -fsS http://127.0.0.1:13100/api/dashboards/uid/umbra > evidence/grafana.json; fi
 for metric in up umbra_requests_total umbra_cache_total umbra_decisions_total umbra_seconds_bucket ALERTS;do
  curl -fsSG http://127.0.0.1:19090/api/v1/query_range --data-urlencode "query=$metric" -d "start=$(date -d "$(head -1 evidence/timeline.txt|cut -d' ' -f1)" +%s)" -d "end=$(date +%s)" -d step=5 > "evidence/series-$metric.json"

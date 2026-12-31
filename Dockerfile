@@ -12,8 +12,9 @@ COPY --from=build /app/node_modules node_modules
 COPY --from=build /app/public public
 COPY --from=build /app/dist dist
 COPY src/*.js src/
+COPY web/serve.cjs web/serve.cjs
 COPY data data
 COPY package.json ./
 USER node
-EXPOSE 3000
+EXPOSE 3000 5173
 CMD ["node","dist/main.js"]

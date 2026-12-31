@@ -1,0 +1,1 @@
+{"status":"success","data":{"resultType":"matrix","result":[{"metric":{"__name__":"ALERTS","alertname":"RedundancyLost","alertstate":"firing"},"values":[[1798706622,"1"]]},{"metric":{"__name__":"ALERTS","alertname":"RedundancyLost","alertstate":"pending"},"values":[[1798706607,"1"],[1798706612,"1"],[1798706617,"1"]]}]}}

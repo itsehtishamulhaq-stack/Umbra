@@ -1,0 +1,35 @@
+{
+  "campaign": "meridian",
+  "version": 9,
+  "verdict": "Supported H4",
+  "rows": [
+    {
+      "id": "H4",
+      "probability": 0.9982154691919074
+    },
+    {
+      "id": "H5",
+      "probability": 0.0015265934230644128
+    },
+    {
+      "id": "H1",
+      "probability": 0.00022677266347928698
+    },
+    {
+      "id": "H3",
+      "probability": 0.00002619800962608998
+    },
+    {
+      "id": "H7",
+      "probability": 0.0000027064321951604903
+    },
+    {
+      "id": "H2",
+      "probability": 0.000002260260575755072
+    },
+    {
+      "id": "H6",
+      "probability": 1.9151809732560673e-11
+    }
+  ]
+}

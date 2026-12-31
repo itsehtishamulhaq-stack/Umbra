@@ -18,6 +18,7 @@ jobs:
       - run: node scripts/setup.cjs && docker build -t umbra:local . && docker compose up --no-build -d --wait
       - run: |
           export BASE_URL=http://127.0.0.1:8080
+          export WEB_URL=$BASE_URL
           node --env-file=.env --test --test-reporter=junit tests/system.js > integration.xml
           npx playwright install --with-deps chromium
           node --env-file=.env node_modules/@playwright/test/cli.js test tests/console.spec.js --reporter=json > browser.json

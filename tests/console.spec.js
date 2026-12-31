@@ -1,5 +1,5 @@
 const { test, expect } = require("@playwright/test");
-const base = process.env.BASE_URL || "http://127.0.0.1:3000",
+const base = process.env.WEB_URL || "http://127.0.0.1:5173",
   id = "browser-" + Date.now();
 test.describe.configure({ mode: "serial" });
 async function sign(page, role, route, width = 1366) {

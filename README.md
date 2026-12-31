@@ -1,17 +1,29 @@
 # Umbra • The Night a Star Disappeared
 
 Ehtisham Ul Haq · 241833 · BSCS-5A · CS 301 L · Air University Islamabad
-Release candidate 241833-r1. Read Umbra-241833.pdf for the scientific report.
+Release candidate 241833-r2. Read Umbra-241833.pdf for the scientific report.
 
-## Laptop launch
+## Start the two servers
 
-Use Node.js 24 with npm. Extract the entire ZIP and open a terminal in the folder containing package.json. Run these commands in order.
+Use Node.js 24. Extract the ZIP and open two terminals in the project folder containing package.json. Install dependencies once with npm ci.
 
-    npm ci
-    npm run build
-    npm start
+In the first terminal start the NestJS backend.
 
-Open http://127.0.0.1:3000 in three independent browser profiles. For the loopback-only laptop profile the username is director, observer or analyst. The starter password rule appends -local to that username. The laptop profile uses Node SQLite in umbra-241833.sqlite, one process per file. It is separate from the assessed PostgreSQL profile. Use Ctrl+C to stop. Never expose local mode to a network.
+    npm run backend
+
+Check http://127.0.0.1:3000/health. Keep this terminal open. The API runs on port 3000.
+
+In the second terminal start the React frontend.
+
+    npm run frontend
+
+Open http://127.0.0.1:5173 in a browser. The web folder contains the frontend. The src folder contains the API and scientific code. Vite forwards /service requests to port 3000. Use separate browser profiles for different operators. Stop each process with Ctrl+C in its own terminal.
+
+The local usernames are director, observer and analyst. Add -local to a username to get its local password. This loopback profile uses Node SQLite in umbra-241833.sqlite. Start only one backend per SQLite file. Use the PostgreSQL setup below for multiple API processes.
+
+For compiled files run npm run build once. Then run npm run start:backend and npm run start:frontend in separate terminals. npm start runs the API alone.
+
+## Walkthrough
 
 1. Choose a new campaign in the header. In Planning, select Preview optimum, Save plan, then Lock saved plan. Saving the plan does not automatically lock it. Alternatively select the five Meridian stations manually.
 2. Open the same campaign in Observation as observer. Enter a local report for every deployed site. Reload after entering an incomplete HIT to recover it. Retry Safely retains the original key. The director can seal from Observation.
@@ -47,7 +59,7 @@ Install Docker Compose v2. The following commands generate private random creden
     docker compose up -d --build --wait
     docker compose ps
 
-Use http://127.0.0.1:8080 and the role passwords in .env. Use http://127.0.0.1:3100 for Grafana and http://127.0.0.1:9090 for Prometheus. Set BASE_URL to http://127.0.0.1:8080 in the second terminal. In PowerShell use $env:BASE_URL="http://127.0.0.1:8080". In Bash use export BASE_URL=http://127.0.0.1:8080.
+NGINX fronts a separate frontend process and two API replicas. Use http://127.0.0.1:8080 and the role passwords in .env. Use http://127.0.0.1:3100 for Grafana and http://127.0.0.1:9090 for Prometheus. Set BASE_URL to http://127.0.0.1:8080 in the second terminal. In PowerShell use $env:BASE_URL="http://127.0.0.1:8080". In Bash use export BASE_URL=http://127.0.0.1:8080.
 
     node --env-file=.env scripts/rehearsal.cjs
     node --env-file=.env scripts/field.cjs
@@ -63,4 +75,8 @@ The migration container runs before either API. The second migration adds journa
     npx playwright install chromium
     npm run browser
 
-Integration and browser commands need a running server. For Compose run node --env-file=.env --test tests/system.js and node --env-file=.env node_modules/@playwright/test/cli.js test tests/console.spec.js with BASE_URL set as above. Use isolated test campaigns. Unit tests use independent values, a seeded bit-mask enumeration and 1e-9 tolerance for floating scores. Identifier sets and revision numbers require exact agreement.
+Integration and browser commands need a running server. For Compose run node --env-file=.env --test tests/system.js and node --env-file=.env node_modules/@playwright/test/cli.js test tests/console.spec.js with both BASE_URL and WEB_URL set to http://127.0.0.1:8080. Use isolated test campaigns. Unit tests use independent values, a seeded bit-mask enumeration and 1e-9 tolerance for floating scores. Identifier sets and revision numbers require exact agreement.
+
+## Project records
+
+Read WORK-RECORD.md and project/BOARD.md for status. The ZIP includes a local Git bundle. To inspect the branch without publishing anything run git clone -b feature/U4-recovery project/Umbra.bundle ../Umbra-review. See project/GITHUB.md for the optional publishing steps.

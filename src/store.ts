@@ -31,7 +31,7 @@ export class Store {
   opening = open(
     require("../data/sky.json"),
     require("../data/model.json"),
-    process.env.RELEASE || "local",
+    process.env.RELEASE || "241833-r2",
   );
   redis = !process.env.REDIS_URL
     ? undefined
