@@ -1,53 +1,67 @@
-name: Observatory
-on: [push, pull_request, workflow_dispatch]
+name: Umbra release
+on: [push, pull_request]
 permissions:
   contents: read
 jobs:
   verify:
     runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: {node-version: 22, cache: npm}
-      - run: npm ci
-      - run: npm run check
-      - run: npm run build && npm test
-      - run: node scripts/setup.cjs && docker build -t umbra:local . && docker compose up --no-build -d --wait
-      - run: BASE_URL=http://127.0.0.1:8080 node --env-file=.env scripts/rehearsal.cjs
-      - run: BASE_URL=http://127.0.0.1:8080 node --env-file=.env scripts/load.cjs
-      - if: always()
-        run: docker compose down
-  publish:
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    needs: verify
-    runs-on: ubuntu-latest
-    permissions: {contents: read, packages: write}
     outputs:
-      image: ${{ steps.image.outputs.ref }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: docker/login-action@v3
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-      - id: image
-        run: |
-          repo="ghcr.io/${GITHUB_REPOSITORY,,}"
-          docker build -t "$repo:$GITHUB_SHA" .
-          docker push "$repo:$GITHUB_SHA"
-          echo "ref=$(docker inspect --format='{{index .RepoDigests 0}}' "$repo:$GITHUB_SHA")" >> "$GITHUB_OUTPUT"
-  deploy:
-    if: vars.ENABLE_RELEASE == 'yes'
-    needs: publish
-    runs-on: [self-hosted, umbra]
-    environment: observatory
-    concurrency: umbra-release
+      image: ${{ steps.publish.outputs.image }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: {node-version: 22}
-      - run: bash ops/release.sh
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run check && npm run build
+      - run: node --test --test-reporter=junit tests/*.test.js > unit.xml
+      - run: npm audit --omit=dev --audit-level=high --json > audit.json
+      - run: node scripts/setup.cjs && docker build -t umbra:local . && docker compose up --no-build -d --wait
+      - run: |
+          export BASE_URL=http://127.0.0.1:8080
+          node --env-file=.env --test --test-reporter=junit tests/system.js > integration.xml
+          npx playwright install --with-deps chromium
+          node --env-file=.env node_modules/@playwright/test/cli.js test tests/console.spec.js --reporter=json > browser.json
+      - uses: aquasecurity/trivy-action@0.33.1
+        with:
+          image-ref: umbra:local
+          format: json
+          output: container.json
+          severity: CRITICAL,HIGH
+          exit-code: "1"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: verification
+          path: |
+            *.xml
+            audit.json
+            container.json
+            browser.json
+      - id: publish
+        if: github.ref == 'refs/heads/main' && vars.ENABLE_RELEASE == 'yes'
         env:
-          IMAGE: ${{ needs.publish.outputs.image }}
+          TOKEN: ${{ secrets.GHCR_WRITE }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          image=ghcr.io/${GITHUB_REPOSITORY,,}
+          docker tag umbra:local "$image:$GITHUB_SHA"
+          docker push "$image:$GITHUB_SHA"
+          echo "image=$(docker inspect --format='{{index .RepoDigests 0}}' "$image:$GITHUB_SHA")" >> "$GITHUB_OUTPUT"
+  deploy:
+    if: github.ref == 'refs/heads/main' && vars.ENABLE_RELEASE == 'yes'
+    needs: verify
+    strategy:
+      max-parallel: 1
+      fail-fast: true
+      matrix:
+        stage: [staging, examination]
+    runs-on: [self-hosted, umbra, "${{ matrix.stage }}"]
+    environment: ${{ matrix.stage }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh ops/release.sh
+        env:
           RELEASE_DIR: ${{ vars.RELEASE_DIR }}
+          STAGE: ${{ matrix.stage }}
+          RELEASE: ${{ github.sha }}
+          IMAGE: ${{ needs.verify.outputs.image }}

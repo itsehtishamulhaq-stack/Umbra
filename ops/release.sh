@@ -1,20 +1,12 @@
-#!/usr/bin/env bash
-set -euo pipefail
-: "${IMAGE:?provide an immutable image reference}"
-: "${RELEASE_DIR:?private path on release host}"
-mkdir -p "$RELEASE_DIR"
-cp "$RELEASE_DIR/.env" .env
-previous=$(cat "$RELEASE_DIR/active" 2>/dev/null || true)
-launch() {
-  IMAGE="$1" docker compose -p umbra up -d --no-build --wait --wait-timeout 150 || return 1
-  docker compose -p umbra exec -T edge nginx -s reload || return 1
-  curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:8080/health || return 1
-  BASE_URL=http://127.0.0.1:8080 node --env-file=.env scripts/rehearsal.cjs || return 1
-}
-docker pull "$IMAGE"
-if launch "$IMAGE"; then
-  printf '%s\n' "$IMAGE" > "$RELEASE_DIR/active"
-else
-  if [ -n "$previous" ]; then launch "$previous"; fi
-  exit 1
-fi
+#!/bin/sh
+set -eu
+: "${IMAGE:?digest required}" "${RELEASE:?revision required}" "${RELEASE_DIR:?private config required}"
+case "$IMAGE" in *@sha256:*) ;; *) exit 1;; esac
+export BASE_URL=http://127.0.0.1:8080
+compose(){ docker compose --env-file "$RELEASE_DIR/.env" -p "umbra-${STAGE:-staging}" "$@"; }
+compose pull east west migrate
+compose up -d --no-build --wait --wait-timeout 150
+compose restart edge
+curl --retry 10 --retry-connrefused -fsS "$BASE_URL/health" | grep -F "$RELEASE"
+node --env-file="$RELEASE_DIR/.env" scripts/rehearsal.cjs
+printf '%s %s\n' "$IMAGE" "$RELEASE" >> "$RELEASE_DIR/releases.log"

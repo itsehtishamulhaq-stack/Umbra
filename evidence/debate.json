@@ -1,0 +1,634 @@
+{
+  "weather": {
+    "model": {
+      "id": "debate-fixed",
+      "selected": "constant",
+      "constant": 0.8
+    }
+  },
+  "shared": {
+    "sky": {
+      "id": "debate",
+      "speed": 8,
+      "budget": 2,
+      "limit": 2,
+      "hypotheses": [
+        {
+          "id": "A",
+          "centre": 0,
+          "radius": 4,
+          "weight": 3
+        },
+        {
+          "id": "B",
+          "centre": 5,
+          "radius": 2,
+          "weight": 2
+        },
+        {
+          "id": "C",
+          "centre": 10,
+          "radius": 1,
+          "weight": 1
+        }
+      ],
+      "stations": [
+        {
+          "id": "S1",
+          "x": 0,
+          "y": 0,
+          "zone": "east",
+          "clock": 0,
+          "cost": 1,
+          "cloud": 10,
+          "wind": 2,
+          "humidity": 30
+        },
+        {
+          "id": "S2",
+          "x": 1,
+          "y": 3,
+          "zone": "east",
+          "clock": 0,
+          "cost": 1,
+          "cloud": 10,
+          "wind": 2,
+          "humidity": 30
+        },
+        {
+          "id": "S3",
+          "x": 2,
+          "y": 5,
+          "zone": "west",
+          "clock": 0,
+          "cost": 1,
+          "cloud": 10,
+          "wind": 2,
+          "humidity": 30
+        },
+        {
+          "id": "S4",
+          "x": 3,
+          "y": 10,
+          "zone": "west",
+          "clock": 0,
+          "cost": 1,
+          "cloud": 10,
+          "wind": 2,
+          "humidity": 30
+        },
+        {
+          "id": "S5",
+          "x": 4,
+          "y": 15,
+          "zone": "west",
+          "clock": 0,
+          "cost": 1,
+          "cloud": 10,
+          "wind": 2,
+          "humidity": 30
+        },
+        {
+          "id": "S6",
+          "x": 5,
+          "y": 18,
+          "zone": "west",
+          "clock": 0,
+          "cost": 1,
+          "cloud": 10,
+          "wind": 2,
+          "humidity": 30
+        }
+      ]
+    },
+    "best": {
+      "ids": [
+        "S1",
+        "S3"
+      ],
+      "model": "constant",
+      "cost": 2,
+      "unused": 0,
+      "score": 0.2711111111111111,
+      "pairs": [
+        {
+          "pair": "A / B",
+          "sites": [
+            "S1",
+            "S3"
+          ],
+          "zones": {
+            "east": 0.8,
+            "west": 0.8
+          },
+          "probability": 0.96,
+          "contribution": 0.15999999999999998
+        },
+        {
+          "pair": "A / C",
+          "sites": [
+            "S1"
+          ],
+          "zones": {
+            "east": 0.8,
+            "west": 0
+          },
+          "probability": 0.8,
+          "contribution": 0.06666666666666667
+        },
+        {
+          "pair": "B / C",
+          "sites": [
+            "S3"
+          ],
+          "zones": {
+            "east": 0,
+            "west": 0.8
+          },
+          "probability": 0.8,
+          "contribution": 0.044444444444444446
+        }
+      ]
+    },
+    "count": 21,
+    "ms": 0.868148000000005,
+    "plans": [
+      {
+        "ids": [
+          "S1"
+        ],
+        "cost": 1,
+        "score": 0.2
+      },
+      {
+        "ids": [
+          "S1",
+          "S2"
+        ],
+        "cost": 2,
+        "score": 0.2
+      },
+      {
+        "ids": [
+          "S1",
+          "S3"
+        ],
+        "cost": 2,
+        "score": 0.2711111111111111
+      },
+      {
+        "ids": [
+          "S1",
+          "S4"
+        ],
+        "cost": 2,
+        "score": 0.2577777777777778
+      },
+      {
+        "ids": [
+          "S1",
+          "S5"
+        ],
+        "cost": 2,
+        "score": 0.2
+      },
+      {
+        "ids": [
+          "S1",
+          "S6"
+        ],
+        "cost": 2,
+        "score": 0.2
+      },
+      {
+        "ids": [
+          "S2"
+        ],
+        "cost": 1,
+        "score": 0.2
+      },
+      {
+        "ids": [
+          "S2",
+          "S3"
+        ],
+        "cost": 2,
+        "score": 0.2711111111111111
+      },
+      {
+        "ids": [
+          "S2",
+          "S4"
+        ],
+        "cost": 2,
+        "score": 0.2577777777777778
+      },
+      {
+        "ids": [
+          "S2",
+          "S5"
+        ],
+        "cost": 2,
+        "score": 0.2
+      },
+      {
+        "ids": [
+          "S2",
+          "S6"
+        ],
+        "cost": 2,
+        "score": 0.2
+      },
+      {
+        "ids": [
+          "S3"
+        ],
+        "cost": 1,
+        "score": 0.17777777777777778
+      },
+      {
+        "ids": [
+          "S3",
+          "S4"
+        ],
+        "cost": 2,
+        "score": 0.24444444444444446
+      },
+      {
+        "ids": [
+          "S3",
+          "S5"
+        ],
+        "cost": 2,
+        "score": 0.17777777777777778
+      },
+      {
+        "ids": [
+          "S3",
+          "S6"
+        ],
+        "cost": 2,
+        "score": 0.17777777777777778
+      },
+      {
+        "ids": [
+          "S4"
+        ],
+        "cost": 1,
+        "score": 0.1111111111111111
+      },
+      {
+        "ids": [
+          "S4",
+          "S5"
+        ],
+        "cost": 2,
+        "score": 0.1111111111111111
+      },
+      {
+        "ids": [
+          "S4",
+          "S6"
+        ],
+        "cost": 2,
+        "score": 0.1111111111111111
+      },
+      {
+        "ids": [
+          "S5"
+        ],
+        "cost": 1,
+        "score": 0
+      },
+      {
+        "ids": [
+          "S5",
+          "S6"
+        ],
+        "cost": 2,
+        "score": 0
+      },
+      {
+        "ids": [
+          "S6"
+        ],
+        "cost": 1,
+        "score": 0
+      }
+    ]
+  },
+  "separate": {
+    "sky": {
+      "id": "debate",
+      "speed": 8,
+      "budget": 2,
+      "limit": 2,
+      "hypotheses": [
+        {
+          "id": "A",
+          "centre": 0,
+          "radius": 4,
+          "weight": 3
+        },
+        {
+          "id": "B",
+          "centre": 5,
+          "radius": 2,
+          "weight": 2
+        },
+        {
+          "id": "C",
+          "centre": 10,
+          "radius": 1,
+          "weight": 1
+        }
+      ],
+      "stations": [
+        {
+          "id": "S1",
+          "x": 0,
+          "y": 0,
+          "zone": "east",
+          "clock": 0,
+          "cost": 1,
+          "cloud": 10,
+          "wind": 2,
+          "humidity": 30
+        },
+        {
+          "id": "S2",
+          "x": 1,
+          "y": 3,
+          "zone": "ridge",
+          "clock": 0,
+          "cost": 1,
+          "cloud": 10,
+          "wind": 2,
+          "humidity": 30
+        },
+        {
+          "id": "S3",
+          "x": 2,
+          "y": 5,
+          "zone": "west",
+          "clock": 0,
+          "cost": 1,
+          "cloud": 10,
+          "wind": 2,
+          "humidity": 30
+        },
+        {
+          "id": "S4",
+          "x": 3,
+          "y": 10,
+          "zone": "west",
+          "clock": 0,
+          "cost": 1,
+          "cloud": 10,
+          "wind": 2,
+          "humidity": 30
+        },
+        {
+          "id": "S5",
+          "x": 4,
+          "y": 15,
+          "zone": "west",
+          "clock": 0,
+          "cost": 1,
+          "cloud": 10,
+          "wind": 2,
+          "humidity": 30
+        },
+        {
+          "id": "S6",
+          "x": 5,
+          "y": 18,
+          "zone": "west",
+          "clock": 0,
+          "cost": 1,
+          "cloud": 10,
+          "wind": 2,
+          "humidity": 30
+        }
+      ]
+    },
+    "best": {
+      "ids": [
+        "S1",
+        "S3"
+      ],
+      "model": "constant",
+      "cost": 2,
+      "unused": 0,
+      "score": 0.2711111111111111,
+      "pairs": [
+        {
+          "pair": "A / B",
+          "sites": [
+            "S1",
+            "S3"
+          ],
+          "zones": {
+            "east": 0.8,
+            "ridge": 0,
+            "west": 0.8
+          },
+          "probability": 0.96,
+          "contribution": 0.15999999999999998
+        },
+        {
+          "pair": "A / C",
+          "sites": [
+            "S1"
+          ],
+          "zones": {
+            "east": 0.8,
+            "ridge": 0,
+            "west": 0
+          },
+          "probability": 0.8,
+          "contribution": 0.06666666666666667
+        },
+        {
+          "pair": "B / C",
+          "sites": [
+            "S3"
+          ],
+          "zones": {
+            "east": 0,
+            "ridge": 0,
+            "west": 0.8
+          },
+          "probability": 0.8,
+          "contribution": 0.044444444444444446
+        }
+      ]
+    },
+    "count": 21,
+    "ms": 0.4652360000000044,
+    "plans": [
+      {
+        "ids": [
+          "S1"
+        ],
+        "cost": 1,
+        "score": 0.2
+      },
+      {
+        "ids": [
+          "S1",
+          "S2"
+        ],
+        "cost": 2,
+        "score": 0.23999999999999996
+      },
+      {
+        "ids": [
+          "S1",
+          "S3"
+        ],
+        "cost": 2,
+        "score": 0.2711111111111111
+      },
+      {
+        "ids": [
+          "S1",
+          "S4"
+        ],
+        "cost": 2,
+        "score": 0.2577777777777778
+      },
+      {
+        "ids": [
+          "S1",
+          "S5"
+        ],
+        "cost": 2,
+        "score": 0.2
+      },
+      {
+        "ids": [
+          "S1",
+          "S6"
+        ],
+        "cost": 2,
+        "score": 0.2
+      },
+      {
+        "ids": [
+          "S2"
+        ],
+        "cost": 1,
+        "score": 0.2
+      },
+      {
+        "ids": [
+          "S2",
+          "S3"
+        ],
+        "cost": 2,
+        "score": 0.2711111111111111
+      },
+      {
+        "ids": [
+          "S2",
+          "S4"
+        ],
+        "cost": 2,
+        "score": 0.2577777777777778
+      },
+      {
+        "ids": [
+          "S2",
+          "S5"
+        ],
+        "cost": 2,
+        "score": 0.2
+      },
+      {
+        "ids": [
+          "S2",
+          "S6"
+        ],
+        "cost": 2,
+        "score": 0.2
+      },
+      {
+        "ids": [
+          "S3"
+        ],
+        "cost": 1,
+        "score": 0.17777777777777778
+      },
+      {
+        "ids": [
+          "S3",
+          "S4"
+        ],
+        "cost": 2,
+        "score": 0.24444444444444446
+      },
+      {
+        "ids": [
+          "S3",
+          "S5"
+        ],
+        "cost": 2,
+        "score": 0.17777777777777778
+      },
+      {
+        "ids": [
+          "S3",
+          "S6"
+        ],
+        "cost": 2,
+        "score": 0.17777777777777778
+      },
+      {
+        "ids": [
+          "S4"
+        ],
+        "cost": 1,
+        "score": 0.1111111111111111
+      },
+      {
+        "ids": [
+          "S4",
+          "S5"
+        ],
+        "cost": 2,
+        "score": 0.1111111111111111
+      },
+      {
+        "ids": [
+          "S4",
+          "S6"
+        ],
+        "cost": 2,
+        "score": 0.1111111111111111
+      },
+      {
+        "ids": [
+          "S5"
+        ],
+        "cost": 1,
+        "score": 0
+      },
+      {
+        "ids": [
+          "S5",
+          "S6"
+        ],
+        "cost": 2,
+        "score": 0
+      },
+      {
+        "ids": [
+          "S6"
+        ],
+        "cost": 1,
+        "score": 0
+      }
+    ]
+  }
+}

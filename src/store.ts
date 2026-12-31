@@ -1,140 +1,162 @@
 import {
-  DataSource,
-  Entity,
-  Column,
-  PrimaryColumn,
-  PrimaryGeneratedColumn,
-  Index,
-} from "typeorm";
-import {
   Injectable,
   ConflictException,
   BadRequestException,
 } from "@nestjs/common";
-import { createClient } from "redis";
-import { Command, State, decide, opening, view } from "./night";
+import { db } from "./database";
+import Redis from "ioredis";
 import { Counter } from "prom-client";
-@Entity()
-export class Campaign {
-  @PrimaryColumn() id!: string;
-  @Column("simple-json") state!: State;
-}
-@Entity()
-@Index(["campaign", "version"], { unique: true })
-@Index(["campaign", "key"], { unique: true })
-export class Decision {
-  @PrimaryGeneratedColumn() seq!: number;
-  @Column() campaign!: string;
-  @Column() version!: number;
-  @Column() actor!: string;
-  @Column() key!: string;
-  @Column("simple-json") command!: Command;
-  @Column("simple-json") snapshot!: State;
-  @Column() at!: string;
-}
-const url = process.env.DATABASE_URL;
-const common = { entities: [Campaign, Decision], synchronize: !url };
-export const db = new DataSource(
-  url
-    ? { type: "postgres", url, ...common }
-    : {
-        type: "sqljs",
-        location: process.env.DB_FILE || "umbra.sqlite",
-        autoSave: true,
-        ...common,
-      },
-);
-const hits = new Counter({
-  name: "umbra_cache_reads_total",
-  help: "Read paths",
-  labelNames: ["result"],
+import { isDeepStrictEqual } from "node:util";
+import { legacyView } from "./contract";
+const { open } = require("../src/planner"),
+  { initial, apply, validate, publication } = require("../src/science");
+const metrics = new Counter({
+  name: "umbra_cache_total",
+  help: "Read cache outcomes",
+  labelNames: ["outcome"],
 });
-const commits = new Counter({
+const accepted = new Counter({
   name: "umbra_decisions_total",
-  help: "Decisions",
-  labelNames: ["action"],
+  help: "Committed decisions",
 });
-const cache = process.env.REDIS_URL
-  ? createClient({ url: process.env.REDIS_URL, disableOfflineQueue: true })
-  : null;
-cache?.on("error", () => console.warn("Cache offline"));
-export async function init() {
-  await db.initialize();
-  if (cache)
-    void cache.connect().catch(() => console.warn("Cache unavailable"));
+export function input(fn: () => any) {
+  try {
+    return fn();
+  } catch (e: any) {
+    throw new BadRequestException(e.message);
+  }
 }
 @Injectable()
-export class Ledger {
-  private tail = Promise.resolve();
-  async events(id: string) {
-    return db
-      .getRepository(Decision)
-      .find({ where: { campaign: id }, order: { version: "ASC" } });
-  }
-  async read(id: string, cut?: number) {
-    const k = "campaign:" + id;
-    const cached = cache?.isReady ? await cache.get(k).catch(() => null) : null;
-    if (cached) {
-      hits.inc({ result: "hit" });
-      return JSON.parse(cached);
-    }
-    hits.inc({ result: "miss" });
-    let state =
-      (await db.getRepository(Campaign).findOneBy({ id }))?.state ?? opening();
-    if (cut !== undefined) {
-      if (!Number.isInteger(cut) || cut < 0 || cut > state.version)
-        throw new BadRequestException("Unknown version");
-      state =
-        (await this.events(id)).filter((e) => e.version <= cut).at(-1)
-          ?.snapshot ?? opening();
-    }
-    const data = view(state);
-    if (cache?.isReady)
-      await cache.set(k, JSON.stringify(data), { EX: 20 }).catch(() => null);
-    return data;
-  }
-  async apply(id: string, c: Command, actor: string) {
-    const run = () =>
-      db.transaction(async (manager) => {
-        const repo = manager.getRepository(Campaign);
-        if (url)
-          await manager.query("SELECT pg_advisory_xact_lock(hashtext($1))", [
-            id,
-          ]);
-        let night = await repo.findOne({
-          where: { id },
-          ...(url ? { lock: { mode: "pessimistic_write" as const } } : {}),
-        });
-        if (!night) night = repo.create({ id, state: opening() });
-        const journal = manager.getRepository(Decision);
-        const prev = await journal.findOneBy({ campaign: id, key: c.key });
-        if (prev) {
-          if (prev.actor !== actor || prev.command.action !== c.action)
-            throw new ConflictException("Key taken");
-          return view(night.state);
-        }
-        night.state = decide(night.state, c, actor);
-        await repo.save(night);
-        await journal.insert({
-          campaign: id,
-          version: night.state.version,
-          key: c.key,
-          actor,
-          command: c,
-          snapshot: night.state,
-          at: new Date().toISOString(),
-        });
-        return view(night.state);
+export class Store {
+  opening = open(
+    require("../data/sky.json"),
+    require("../data/model.json"),
+    process.env.RELEASE || "local",
+  );
+  redis = !process.env.REDIS_URL
+    ? undefined
+    : new Redis(process.env.REDIS_URL || "redis://localhost:6379", {
+        enableOfflineQueue: false,
+        maxRetriesPerRequest: 0,
+        commandTimeout: 250,
       });
-    const op = url ? run() : this.tail.then(run);
-    if (!url)
-      this.tail = op.then(
-        () => {},
-        () => {},
+  constructor() {
+    this.redis?.on("error", () => {});
+  }
+  async view(name: string, v?: number) {
+    const [head] = await db.query(
+      "SELECT version FROM campaigns WHERE name=$1",
+      [name],
+    );
+    const version = v ?? head?.version ?? 0;
+    if (version > (head?.version ?? 0))
+      throw new BadRequestException("No such decision yet");
+    let key = "umbra:v1:" + name + ":" + version;
+    if (this.redis && head && version > 0) {
+      try {
+        let hit = await this.redis.get(key);
+        metrics.inc({ outcome: hit ? "hit" : "miss" });
+        if (hit) return JSON.parse(hit);
+      } catch {
+        metrics.inc({ outcome: "offline" });
+      }
+    }
+    const opening = head
+      ? (
+          await db.query("SELECT opening FROM campaigns WHERE name=$1", [name])
+        )[0].opening
+      : this.opening;
+    const events = version
+      ? await db.query(
+          "SELECT version,command,state,request,at,model,catalogue FROM journal WHERE campaign=$1 AND version<=$2 ORDER BY version",
+          [name, version],
+        )
+      : [];
+    if (events.length !== version) throw Error("Journal unavailable");
+    const state = events.at(-1)?.state ?? initial();
+    const result = {
+      campaign: name,
+      opening,
+      events,
+      state,
+      result: publication(opening, state),
+    };
+    if (version && this.redis)
+      void this.redis
+        .set(key, JSON.stringify(result), "EX", 60)
+        .catch(() => {});
+    return result;
+  }
+  async decide(name: string, c: any, request: string) {
+    const outcome = await db.transaction(async (tx: any) => {
+      await tx.query("SET LOCAL lock_timeout='3s'");
+      await tx.query(
+        "INSERT INTO campaigns(name,version,opening,state) VALUES ($1,0,$2,$3) ON CONFLICT DO NOTHING",
+        [name, this.opening, initial()],
       );
-    const state = await op;
-    commits.inc({ action: c.action });
-    if (cache?.isReady) await cache.del("campaign:" + id).catch(() => null);
-    return state;
+      const [row] = await tx.query(
+        "SELECT * FROM campaigns WHERE name=$1 FOR UPDATE",
+        [name],
+      );
+      const command = {
+        ...c,
+        payload: input(() => validate(c.action, c.payload, row.opening)),
+      };
+      const [old] = await tx.query(
+        "SELECT command,response FROM journal WHERE campaign=$1 AND key=$2",
+        [name, c.key],
+      );
+      if (old) {
+        if (!isDeepStrictEqual(old.command, command))
+          throw new ConflictException(
+            "Key already used for a different command",
+          );
+        return { fresh: false, response: old.response };
+      }
+      if (
+        command.action === "REPORT" &&
+        row.state.phase === "Live" &&
+        row.state.version === command.version &&
+        !row.state.ids.includes(command.payload.site)
+      )
+        throw new BadRequestException("Site was not deployed");
+      let state;
+      try {
+        state = apply(row.opening, row.state, command);
+      } catch (e: any) {
+        throw new ConflictException(e.message);
+      }
+      const response = {
+        ...legacyView(row.opening, state),
+        campaign: name,
+        version: state.version,
+        key: c.key,
+        request,
+        phase: state.phase,
+      };
+      await tx.query("UPDATE campaigns SET version=$2,state=$3 WHERE name=$1", [
+        name,
+        state.version,
+        state,
+      ]);
+      await tx.query(
+        "INSERT INTO journal(campaign,version,key,actor,request,catalogue,model,command,state,response) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)",
+        [
+          name,
+          state.version,
+          c.key,
+          c.actor,
+          request,
+          row.opening.catalogue,
+          row.opening.weather.model.id,
+          command,
+          state,
+          response,
+        ],
+      );
+      return { fresh: true, response };
+    });
+    if (outcome.fresh) accepted.inc();
+    return outcome.response;
   }
 }

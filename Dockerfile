@@ -1,16 +1,19 @@
-FROM node:22-bookworm-slim AS build
-WORKDIR /opt/umbra
+FROM node:24-bookworm-slim AS build
+WORKDIR /app
 COPY package*.json ./
 RUN npm ci
-COPY . .
-RUN npm run build && npm test && npm prune --omit=dev
-FROM node:22-bookworm-slim
-WORKDIR /opt/umbra
-COPY --from=build /opt/umbra/node_modules node_modules
-COPY --from=build /opt/umbra/dist dist
-COPY --from=build /opt/umbra/public public
+COPY src src
+COPY web web
+COPY tsconfig.json ./
+RUN npm run build && npm prune --omit=dev
+FROM node:24-bookworm-slim
+WORKDIR /app
+COPY --from=build /app/node_modules node_modules
+COPY --from=build /app/public public
+COPY --from=build /app/dist dist
+COPY src/*.js src/
 COPY data data
-ENV HOST=0.0.0.0
+COPY package.json ./
 USER node
 EXPOSE 3000
 CMD ["node","dist/main.js"]

@@ -1,0 +1,67 @@
+planning [
+  1366,
+  1366,
+  'UMBRA\n' +
+    'view-1798705722287 ▾\n' +
+    'v2\n' +
+    'LIVE\n' +
+    'weather-v1-38f2e1a3fe252a\n' +
+    'Director\n' +
+    '◐\n' +
+    'Sign out\n' +
+    '01 Planning\n' +
+    '02 Observation\n' +
+    '03 Reconstruction\n' +
+    '● Live sync\n' +
+    'Accepted v2 · Request b8539700-8c0c-47fa-88f9-3deea9665411\n' +
+    'Network planning\n' +
+    '5 / 5 assigned · 12 stations · 7 can'
+]
+observe [
+  390,
+  390,
+  'UMBRA\n' +
+    'view-1798705722287 ▾\n' +
+    'v2\n' +
+    'LIVE\n' +
+    'weather-v1-38f2e1a3fe252a\n' +
+    'Observer\n' +
+    '◐\n' +
+    'Sign out\n' +
+    'Planning\n' +
+    'Observation\n' +
+    'Reconstruction\n' +
+    'Field observations\n' +
+    '5 / 5 assigned · 12 stations · 7 candidates\n' +
+    'LOCAL INSTRUMENT TIME\n' +
+    'Deployed station\n' +
+    'Bannu\n' +
+    'Chitral\n' +
+    'Dadu\n' +
+    'Jhelum\n' +
+    'Kagha'
+]
+reconstruct [
+  1366,
+  1366,
+  'UMBRA\n' +
+    'view-1798705722287 ▾\n' +
+    'v2\n' +
+    'LIVE\n' +
+    'weather-v1-38f2e1a3fe252a\n' +
+    'Analyst\n' +
+    '◐\n' +
+    'Sign out\n' +
+    '01 Planning\n' +
+    '02 Observation\n' +
+    '03 Reconstruction\n' +
+    '● Live sync\n' +
+    'Shadow reconstruction\n' +
+    '5 / 5 assigned · 12 stations · 7 candidates\n' +
+    'Shadow trajectory\n' +
+    'Table view\n' +
+    'x (km)\n' +
+    'y (km)\n' +
+    '➜\n' +
+    'H4'
+]

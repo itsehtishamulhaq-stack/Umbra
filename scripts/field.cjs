@@ -22,7 +22,10 @@ async function run() {
     });
     console.log(name, state.version, state.phase, action.station || "");
   }
-  const journal = await request(path + "/events", users.director);
+  const journal = await request(
+    "campaigns/" + name + "/export",
+    await login("analyst"),
+  );
   fs.mkdirSync("exports", { recursive: true });
   fs.writeFileSync(
     "exports/" + name + ".json",
